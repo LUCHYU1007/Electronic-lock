@@ -1,6 +1,6 @@
 # 智能密码锁（STM32F103C8 + uC/OS-II）
 
-微机原理与接口技术课程设计 · 独立完成 · 无实物，基于 Keil 仿真 + Proteus 联合仿真验证
+微机原理与接口技术课程设计，基于 Keil+Proteus仿真验证
 
 基于 STM32F103C8 的电子密码锁：独立按键输入，LCD1602 显示，继电器（LED 模拟）开锁，有源蜂鸣器提示与报警；按键扫描与显示/逻辑分为两个 uC/OS-II 任务，经消息队列传递键值。
 
@@ -37,7 +37,7 @@
 ```
 firmware/
   code.uvprojx          Keil MDK 工程（Target: STM32F103C8）
-  main.c                主程序（UTF-8 编码；GBK 注释已转码，仅保留最终版本，删除了文件尾部的历史草稿）
+  main.c                主程序
   App/
     includes.h          总头文件（引入 ucos_ii.h）
     os_cfg.h            uC/OS-II 裁剪配置
@@ -51,7 +51,7 @@ simulation/
 ## 运行方式
 
 1. 安装 Keil MDK5，并安装 STM32F10x 器件支持包（工程使用 RTE 的 CMSIS 与 StdPeriph 组件）。
-2. 准备 uC/OS-II V2.91 源码：**Micrium 的 uC/OS-II 内核与移植文件受版权保护，未随仓库分发**。请在 `firmware/` 下新建 `uCOS-II/`，放入 `Source/`（`os_core.c`、`os_q.c`、`os_task.c`、`os_time.c` 等）和 `Ports/`（`os_cpu.h`、`os_cpu_a.asm`、`os_cpu_c.c`、`os_dbg.c`）；本仓库 `App/` 已包含适配好的 `os_cfg.h`、`app_cfg.h`、`includes.h`、`app_hooks.c`。
+2. 准备 uC/OS-II 源码：移植对应uC/OS-II，在 `firmware/` 下新建 `uCOS-II/`，放入 `Source/`（`os_core.c`、`os_q.c`、`os_task.c`、`os_time.c` 等）和 `Ports/`（`os_cpu.h`、`os_cpu_a.asm`、`os_cpu_c.c`、`os_dbg.c`）；本仓库 `App/` 已包含适配好的 `os_cfg.h`、`app_cfg.h`、`includes.h`、`app_hooks.c`。
 3. 打开 `firmware/code.uvprojx` 编译，生成 `.hex` / `.axf`。
 4. 用 Proteus 8 打开 `simulation/smart_lock_sim.pdsprj`，双击 STM32 模型载入刚生成的 `.hex`，运行仿真。
 5. 操作：点击按键输入密码；在 Virtual Terminal 窗口输入 `0-9` 相当于遥控数字键，`*` 后退，`#` 修改密码，输入 `OK` 相当于确认键。
@@ -62,6 +62,4 @@ simulation/
 - **任务间只靠消息队列通信**：`Task_Key` 与串口中断都只负责 `OSQPost`，显示和逻辑集中在 `Task_LCD`，不用全局键值变量，避免竞争。
 - **长延时必须用 `OSTimeDly`**：`Delay_us` 的 for 循环只用于微秒级短延时；锁定 2 分钟这类长延时不占用 CPU。
 - **掉电保存**：`Save_Password_To_Flash` / `Load_Password_From_Flash` 直接操作内部 Flash 末页，复位后读回验证过。
-- **仿真边界**：硬件验证全部在 Proteus 联合仿真中完成，没有焊接实物；真实红外接收头（VS1838 + EXTI 解码）只写在课程设计说明书里，本工程实际实现的是虚拟终端串口模拟。
-
-> 课程设计说明书原文不随仓库公开。
+- **仿真边界**：硬件验证全部在 Proteus 联合仿真中完成，真实红外接收头（VS1838 + EXTI 解码）只写在课程设计说明书里，本工程实际实现的是虚拟终端串口模拟。
