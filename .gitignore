@@ -1,0 +1,29 @@
+# Keil build outputs
+Objects/
+Listings/
+DebugConfig/
+RTE/_*/
+*.hex
+*.bin
+*.axf
+*.o
+*.d
+*.crf
+*.dep
+*.htm
+*.lnp
+*.map
+*.sct
+*.lst
+*.build_log.htm
+*.uvguix.*
+*.uvoptx
+
+# VS Code / editors
+.vs/
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
